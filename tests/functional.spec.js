@@ -51,7 +51,7 @@ test.describe("contract: param precedence", () => {
   test("postMessage param updates re-render without a reload", async ({ page }) => {
     await page.goto(PAGE);
     await page.evaluate(() => {
-      window.postMessage({ type: "ad-mockup:params", params: { creator: "Live Update" } }, "*");
+      window.postMessage({ type: "ad-mockup:params", params: { creator: "Live Update" } }, window.location.origin);
     });
     await expect(page.locator(".fb-name")).toContainText("Live Update");
   });
@@ -62,7 +62,7 @@ test.describe("contract: param precedence", () => {
       window.postMessage({ type: "ad-mockup:params", params: {
         platform: "tiktok", creator: "Joanie Sprague", handle: "unverified.handle",
         counts: "0", byline: "name"
-      } }, "*");
+      } }, window.location.origin);
     });
     await expect(page.locator(".tt-handle")).toHaveText("Joanie Sprague");
     await expect(page.locator(".tt-rail-count")).toHaveCount(0);
