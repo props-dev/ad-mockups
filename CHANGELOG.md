@@ -4,7 +4,7 @@ Versions track the `VERSION` const in `v1/ad-mockup.html` (mirrored in the
 `ad-mockup-version` meta tag). Param changes within `v1/` are additive-only;
 breaking changes ship as a new `v2/` directory.
 
-## 1.5.1 - 2026-10-20
+## 1.8.1 - 2026-12-10
 
 - `ad-mockup:params` messages are now applied only when sent by the embedding
   parent window (or the page itself). Messages from sibling frames, popups, or
@@ -12,6 +12,87 @@ breaking changes ship as a new `v2/` directory.
   Pattern C embeds that post from the host page are unaffected.
 - README Pattern C now sends with the renderer's origin as `targetOrigin`
   instead of `"*"`. No param changes.
+
+## 1.8.0 - 2026-11-13
+
+- `omit` accepts `cta`. With `omit=cta` the CTA button is left out on every
+  template: no default label, no empty button, and not the icon inside it.
+  The rest of the card is unchanged (the story swipe-up chevrons stay). For
+  ads whose CTA is "Not Set" (PROD-2764).
+- Without `cta` in `omit`, every placement renders exactly as before.
+
+## 1.7.0 - 2026-10-30
+
+- TikTok in-feed now matches TikTok's own ad preview (Ads Manager) for the
+  same ad. Sizes scale with the frame width (CSS container units), so the
+  proportions hold at any embed size; the rail, type and icons are about a
+  quarter smaller than before.
+  - Removed the "LIVE" label and the invented "creator · Original audio" line;
+    TikTok's preview shows neither, for photo or video ads.
+  - The right rail sits lower, with the music disc level with the CTA.
+  - Carousel dots sit just above the name, and the "1/5" counter is gone.
+    Long carousels wrap the dots rather than run under the rail.
+  - Carousels get TikTok's "Photo" badge beside the name.
+  - Caption in smaller type, about three lines (110 characters) before "more".
+    An expanded caption scrolls inside 38% of the screen, so the name and
+    dots stay below the tabs.
+  - "Sponsored" is a small grey tag; the CTA is a slim red button with centered
+    text and no chevron, red from the first frame.
+  - The caption scrim spans the full width, so it no longer leaves a hard
+    edge beside the rail.
+  - `nav=1`: the last tab reads "Me". The bar stays 54px tall.
+  - A CTA label that wraps grows the button (a single long word breaks
+    inside it), and a very long count is cut
+    with an ellipsis so the rail cannot cover the CTA.
+- Add `statusbar=1` (TikTok): the phone's status bar above the tabs, as in
+  TikTok's preview. Off by default.
+- Add `photo` (TikTok): `1` shows the "Photo" badge on a single-image photo
+  post, `0` hides it. Empty shows it for carousels only, because a single
+  image may be a video ad's cover.
+- Browsers without CSS container query units (Safari before 16, Chrome before
+  105) size the TikTok screen as a 375px phone.
+- Engagement counts stay as passed in; TikTok's preview shows sample numbers.
+
+## 1.6.2 - 2026-10-30
+
+- Fix: `ad-mockup:height` reported the page body's height, which is never less
+  than the frame's (`html, body { height: 100% }`). A card shorter than its
+  frame, such as Google, YouTube feed or Instagram feed, left the frame at its
+  first guessed height with blank space below. It now reports the mockup's own
+  height and re-reports when the content changes (for example See more) or
+  new params arrive by `ad-mockup:params`. Full-screen placements still report
+  the frame height, but never less than a 9:16 phone at their width (plus the
+  `nav=1` tab bar), so a host that shrank the frame for a short card grows it
+  back when a full-screen ad follows. No params change.
+
+## 1.6.1 - 2026-10-30
+
+- Fix: the carousel Next arrow sat under the right-hand action rail on TikTok,
+  Facebook and Instagram Reels, and YouTube Shorts, so clicking it did nothing.
+  It now sits just left of the rail, measured after each render and on resize,
+  so long counts cannot cover it. Where the rail does not reach the arrow
+  (`counts=0`), or there is no rail, Next keeps the default inset. Swipe and the Prev arrow were unaffected; no params change.
+
+## 1.6.0 - 2026-10-29
+
+- Add Facebook placements `reels`, `instream` and `marketplace`, and a new
+  `instagram` platform with `feed`, `reels` and `story`. Together with the
+  existing Facebook feed and story they cover the Meta placements that carry
+  most Props spend.
+- In-stream reads the creative's real length for its `Ad · m:ss` countdown and
+  progress bar; until the video's metadata loads, or for a still image, the chip
+  reads just `Ad` and the bar is empty. Neighbouring content (host video, other listings) is drawn as
+  neutral skeleton, never invented.
+- Add `saves` for the TikTok bookmark count. When it is empty the bookmark
+  still shows `views`, so existing URLs render as before.
+- Add `omit`: a comma- or pipe-separated list of fields the source does not
+  have (`likes`, `comments`, `shares`, `saves`, `domain`, `description`). Each
+  is left out of the mockup instead of showing a plausible default. Applies to
+  every renderer that draws the field (Facebook, Instagram, TikTok, Google,
+  YouTube).
+- `byline=name` also applies to the Instagram username.
+- Existing placements render identically; all prior visual baselines pass
+  unchanged.
 
 ## 1.5.0 - 2026-10-04
 
