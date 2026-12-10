@@ -51,8 +51,7 @@ test.describe("contract: param precedence", () => {
   test("postMessage param updates re-render without a reload", async ({ page }) => {
     await page.goto(PAGE);
     await page.evaluate(() => {
-      window.postMessage({ type: "ad-mockup:params", params: { creator: "Live Update" } },
-        location.origin);
+      window.postMessage({ type: "ad-mockup:params", params: { creator: "Live Update" } }, window.location.origin);
     });
     await expect(page.locator(".fb-name")).toContainText("Live Update");
   });
@@ -63,7 +62,7 @@ test.describe("contract: param precedence", () => {
       window.postMessage({ type: "ad-mockup:params", params: {
         platform: "tiktok", creator: "Joanie Sprague", handle: "unverified.handle",
         counts: "0", byline: "name"
-      } }, location.origin);
+      } }, window.location.origin);
     });
     await expect(page.locator(".tt-handle")).toHaveText("Joanie Sprague");
     await expect(page.locator(".tt-rail-count")).toHaveCount(0);
@@ -101,7 +100,7 @@ test.describe("security", () => {
     }));
     await page.evaluate(() => {
       document.getElementById("mock").contentWindow.postMessage(
-        { type: "ad-mockup:params", params: { headline: "From Parent" } }, location.origin);
+        { type: "ad-mockup:params", params: { headline: "From Parent" } }, window.location.origin);
     });
     await expect(mock.locator(".fb-headline")).toContainText("From Parent");
     await expect(mock.locator(".fb-name")).toContainText("Creator Name");
